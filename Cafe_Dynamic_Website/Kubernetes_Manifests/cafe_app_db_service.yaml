@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: mysql
+  labels:
+    app: cafeapp
+spec:
+  type: ClusterIP            # NORMAL service
+  ports:
+    - port: 3306
+      targetPort: 3306
+  selector:
+    app: cafeapp

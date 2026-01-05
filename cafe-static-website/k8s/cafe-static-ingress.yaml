@@ -1,0 +1,18 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: cafe-static-ingress
+  namespace: default
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: static.cafe.172.18.181.202.nip.io
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: cafestatic
+                port:
+                  number: 80

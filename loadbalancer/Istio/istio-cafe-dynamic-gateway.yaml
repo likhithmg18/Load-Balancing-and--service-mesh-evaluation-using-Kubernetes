@@ -1,0 +1,36 @@
+############################################
+# CAFE DYNAMIC — ISTIO GATEWAY + VS
+############################################
+apiVersion: networking.istio.io/v1beta1
+kind: Gateway
+metadata:
+  name: cafe-dynamic-gateway
+  namespace: default
+spec:
+  selector:
+    istio: ingressgateway
+  servers:
+  - port:
+      number: 80
+      name: http
+      protocol: HTTP
+    hosts:
+    - "dynamic.cafe.local"
+
+---
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+metadata:
+  name: cafe-dynamic-vs
+  namespace: default
+spec:
+  hosts:
+  - "dynamic.cafe.local"
+  gateways:
+  - cafe-dynamic-gateway
+  http:
+  - route:
+    - destination:
+        host: cafeweb
+        port:
+          number: 80

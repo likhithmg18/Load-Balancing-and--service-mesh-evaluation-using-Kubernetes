@@ -1,0 +1,36 @@
+############################################
+# CAFE STATIC — ISTIO GATEWAY + VS
+############################################
+apiVersion: networking.istio.io/v1beta1
+kind: Gateway
+metadata:
+  name: cafe-static-gateway
+  namespace: default
+spec:
+  selector:
+    istio: ingressgateway
+  servers:
+  - port:
+      number: 80
+      name: http
+      protocol: HTTP
+    hosts:
+    - "static.cafe.local"
+
+---
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+metadata:
+  name: cafe-static-vs
+  namespace: default
+spec:
+  hosts:
+  - "static.cafe.local"
+  gateways:
+  - cafe-static-gateway
+  http:
+  - route:
+    - destination:
+        host: cafestatic
+        port:
+          number: 80

@@ -1,0 +1,73 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nginx-lb-config
+  namespace: default
+data:
+  nginx.conf: |
+    events {}
+
+    http {
+      upstream cafe_backend {
+       # CHANGE THIS LINE depending on which cafe app you test
+       # server cafestatic.default.svc.cluster.local:80;
+       # server cafeweb.default.svc.cluster.local:80;
+        server frontend.default.svc.cluster.local:80;
+      }
+
+      server {
+        listen 8080;
+
+        location / {
+          proxy_pass http://cafe_backend;
+        }
+      }
+    }
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-lb
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: nginx-lb
+  template:
+    metadata:
+      labels:
+        app: nginx-lb
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:latest
+          ports:
+            - containerPort: 8080
+          volumeMounts:
+            - name: nginx-config
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
+              readOnly: true
+      volumes:
+        - name: nginx-config
+          configMap:
+            name: nginx-lb-config
+            defaultMode: 0444
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: nginx-lb
+  namespace: default
+spec:
+  selector:
+    app: nginx-lb
+  ports:
+    - port: 80
+      targetPort: 8080
+      protocol: TCP
+      name: http
+  type: ClusterIP

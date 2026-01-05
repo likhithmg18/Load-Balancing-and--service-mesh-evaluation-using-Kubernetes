@@ -1,0 +1,53 @@
+##############################################################
+# MICROSERVICES — ISTIO GATEWAY + FRONTEND + API GATEWAY
+##############################################################
+apiVersion: networking.istio.io/v1beta1
+kind: Gateway
+metadata:
+  name: micro-gateway
+  namespace: default
+spec:
+  selector:
+    istio: ingressgateway
+  servers:
+  - port:
+      number: 80
+      name: http
+      protocol: HTTP
+    hosts:
+    - "micro.cafe.local"
+
+---
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+metadata:
+  name: microservices-vs
+  namespace: default
+spec:
+  hosts:
+  - "micro.cafe.local"
+  gateways:
+  - micro-gateway
+  http:
+
+  # API GATEWAY ROUTES (/api/*)
+  - match:
+    - uri:
+        prefix: /api/
+    rewrite:
+      uri: /
+    route:
+    - destination:
+        host: api-gateway
+        port:
+          number: 8000
+
+  # FRONTEND ROUTES (all other paths)
+  - match:
+    - uri:
+        prefix: /
+    route:
+    - destination:
+        host: frontend
+        port:
+          number: 80

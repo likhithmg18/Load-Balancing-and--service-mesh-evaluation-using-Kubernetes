@@ -1,0 +1,5 @@
+backend cafe_backend
+  mode http
+  balance roundrobin
+  option httpchk GET /
+  server cafeapp frontend.default.svc.cluster.local:80 check
